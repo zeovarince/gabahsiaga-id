@@ -19,12 +19,12 @@ import {
   XCircle,
 } from "lucide-react";
 import { useState } from "react";
-import { useDemoMembers, useDemoRequest } from "@/components/portal/demo-hooks";
+import { useDemoMembers, useDemoRequests } from "@/components/portal/demo-hooks";
 import { useSessionUser } from "@/components/portal/session-context";
 import { RiskChip, SimBadge, SmallFarmerBadge } from "@/components/ui/risk-chip";
 import { StatusBadge, StatusTimeline } from "@/components/ui/status-badge";
 import { normalizePhone } from "@/lib/auth/demo-users";
-import { cancelRequest, confirmRequest } from "@/lib/demo/store";
+import { cancelRequest, confirmRequest, respondToSlotOffer } from "@/lib/demo/store";
 import {
   formatDate,
   formatDateTime,
@@ -32,7 +32,9 @@ import {
   formatRupiah,
   formatTime,
 } from "@/lib/domain/requests";
-import { getStatusMeta } from "@/lib/domain/status";
+import { ACTIVE_STATUSES, getStatusMeta } from "@/lib/domain/status";
+import { assessLots, explainTurn, rankLots } from "@/lib/scheduling";
+import { loadAdminSettings } from "@/lib/demo/admin";
 
 export function RequestDetail({
   requestId,
@@ -44,12 +46,13 @@ export function RequestDetail({
   basePath: "/petani" | "/gapoktan";
 }) {
   const user = useSessionUser();
-  const request = useDemoRequest(requestId);
+  const requests = useDemoRequests();
+  const request = requests === null ? undefined : requests.find((item) => item.id === requestId) ?? null;
   const members = useDemoMembers();
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  if (request === undefined || members === null) {
+  if (requests === null || members === null) {
     return (
       <div className="space-y-3" aria-hidden="true">
         <div className="h-24 animate-pulse rounded-card border border-line bg-paper" />
@@ -58,7 +61,7 @@ export function RequestDetail({
     );
   }
 
-  if (request === null) {
+  if (request == null) {
     return <RequestNotFound basePath={basePath} />;
   }
 
@@ -82,6 +85,33 @@ export function RequestDetail({
   // Simpan sebagai const baru agar TypeScript mempertahankan narrowing
   // di dalam handler yang dideklarasikan belakangan.
   const currentRequest = request;
+  const rankable = requests.flatMap((item) => {
+    if (!ACTIVE_STATUSES.includes(item.status) || item.moisturePct == null) return [];
+    const harvestDoneAt = new Date(item.harvestDoneAt ?? item.harvestPlanAt);
+    const arrivedAt = new Date(item.arrivedAt ?? item.createdAt);
+    if (!Number.isFinite(harvestDoneAt.getTime()) || !Number.isFinite(arrivedAt.getTime())) return [];
+    const lot = {
+      id: item.id,
+      code: item.code,
+      farmerName: item.farmerName,
+      moisturePct: item.moisturePct,
+      harvestDoneAt,
+      arrivedAt,
+      isSmallFarmer: item.isSmallFarmer,
+      weightKg: item.actualWeightKg ?? item.estWeightKg,
+      traceable: true,
+    };
+    return [{ lot, isSmallFarmer: item.isSmallFarmer }];
+  });
+  const activeConfig = loadAdminSettings();
+  const assessed = assessLots(rankable.map((item) => item.lot), {
+    version: activeConfig.version,
+    moistHighPct: activeConfig.risk.moistHighPct,
+    moistMedPct: activeConfig.risk.moistMedPct,
+    hoursHigh: activeConfig.risk.hoursHigh,
+    hoursMed: activeConfig.risk.hoursMed,
+  }, new Date()).assessed;
+  const turn = explainTurn(request.id, rankLots(assessed));
 
   function handleConfirm() {
     const updated = confirmRequest(currentRequest.id, user.name);
@@ -102,6 +132,15 @@ export function RequestDetail({
     setFeedback(
       updated ? "Permohonan dibatalkan. Giliran akan ditawarkan ke pemohon lain." : null,
     );
+  }
+
+  function handleOfferResponse(accepted: boolean) {
+    if (!currentRequest.offerId) return;
+    const updated = respondToSlotOffer(currentRequest.offerId, accepted, user.name);
+    setFeedback(accepted
+      ? "Tawaran giliran diterima. Jadwal Anda sudah dikonfirmasi."
+      : "Tawaran giliran dilepas dan akan diteruskan ke pemohon berikutnya.");
+    if (!updated) setFeedback("Tawaran sudah berakhir. Periksa status terbaru atau hubungi operator.");
   }
 
   const waMessage = encodeURIComponent(
@@ -162,11 +201,11 @@ export function RequestDetail({
             ) : null}
           </div>
           <div className="rounded-xl border border-line bg-paper p-4">
-            <p className="text-xs text-ink-600">Perkiraan biaya</p>
+            <p className="text-xs text-ink-600">{request.finalCostIdr != null ? "Biaya hasil timbang" : "Perkiraan biaya"}</p>
             <p className="mt-1 text-lg font-bold text-green-900">
-              {formatRupiah(request.estCostIdr)}
+              {formatRupiah(request.finalCostIdr ?? request.estCostIdr)}
             </p>
-            <p className="mt-1 text-xs text-ink-600">Dikonfirmasi setelah timbang</p>
+            <p className="mt-1 text-xs text-ink-600">{request.finalCostIdr != null ? "Dihitung dari berat aktual." : "Dikonfirmasi setelah timbang."}</p>
           </div>
         </div>
 
@@ -308,6 +347,16 @@ export function RequestDetail({
             {request.riskReasons.join("; ")}.
           </p>
         ) : null}
+        {turn ? (
+          <p className="mt-3 rounded-xl border border-green-200 bg-paper p-3 text-sm text-ink-800">
+            <strong>Posisi antrean saat ini: {turn.rank} dari {turn.total} lot terukur.</strong>
+            <span className="mt-1 block">{turn.text}</span>
+          </p>
+        ) : request.skippedReason ? (
+          <p className="mt-3 rounded-xl border border-orange-200 bg-paper p-3 text-sm text-orange-950">
+            <strong>Giliran ditunda.</strong> {request.skippedReason}
+          </p>
+        ) : null}
         <p className="mt-3 text-xs text-ink-600">
           Peringkat adalah rekomendasi. Operator mengesahkan giliran dengan
           mempertimbangkan kapasitas mesin dan kecocokan muatan.
@@ -322,7 +371,16 @@ export function RequestDetail({
             giliran bisa dipakai pemohon lain.
           </p>
 
-          {canConfirm ? (
+          {canConfirm && request.offerId ? (
+            <div className="mt-4 rounded-xl border border-orange-200 bg-orange-50 p-4">
+              <p className="font-semibold text-orange-950">Ada tawaran slot pengganti</p>
+              <p className="mt-1 text-sm text-orange-900">Batas jawaban {formatDateTime(request.confirmBy)}. Bila tidak dijawab, tawaran diteruskan otomatis.</p>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <button type="button" onClick={() => handleOfferResponse(true)} className="min-h-12 rounded-button bg-green-900 px-4 py-3 font-semibold text-white">Ambil giliran</button>
+                <button type="button" onClick={() => handleOfferResponse(false)} className="min-h-12 rounded-button border border-line bg-paper px-4 py-3 font-semibold text-ink-900">Lepas slot</button>
+              </div>
+            </div>
+          ) : canConfirm ? (
             <button
               type="button"
               onClick={handleConfirm}

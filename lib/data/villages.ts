@@ -7,67 +7,65 @@ export interface Village {
 }
 
 /**
- * Dataset desa contoh untuk demo pencarian ADM4.
- * [ASUMSI] Kode ADM4 di bawah adalah placeholder demo. Sebelum produksi,
- * ganti dengan dataset resmi Kemendagri/BPS dan verifikasi lisensinya
- * (BACKLOG.md — risiko dataset kode wilayah).
+ * Dataset wilayah demo Banyumas. Kode ADM4 memakai format Kemendagri
+ * bertitik yang juga diminta oleh API prakiraan BMKG.
  */
 export const VILLAGES: Village[] = [
   {
     name: "Karangpetir",
-    district: "Purwokerto Barat",
+    district: "Tambak",
     regency: "Banyumas",
     province: "Jawa Tengah",
-    adm4: "3302000001",
+    adm4: "33.02.08.2004",
   },
   {
     name: "Tambaksogra",
     district: "Sumbang",
     regency: "Banyumas",
     province: "Jawa Tengah",
-    adm4: "3302000002",
+    adm4: "33.02.21.2005",
   },
   {
     name: "Kebasen",
     district: "Kebasen",
     regency: "Banyumas",
     province: "Jawa Tengah",
-    adm4: "3302000003",
+    adm4: "33.02.05.2009",
   },
   {
     name: "Kalisalak",
     district: "Kebasen",
     regency: "Banyumas",
     province: "Jawa Tengah",
-    adm4: "3302000004",
+    adm4: "33.02.05.2007",
   },
   {
-    name: "Baturaden",
+    name: "Rempoah",
     district: "Baturaden",
     regency: "Banyumas",
     province: "Jawa Tengah",
-    adm4: "3302000005",
+    adm4: "33.02.22.2005",
   },
   {
-    name: "Ajibarang",
+    name: "Ajibarang Wetan",
     district: "Ajibarang",
     regency: "Banyumas",
     province: "Jawa Tengah",
-    adm4: "3302000006",
+    adm4: "33.02.14.2012",
   },
   {
-    name: "Sokaraja",
+    name: "Sokaraja Kulon",
     district: "Sokaraja",
     regency: "Banyumas",
     province: "Jawa Tengah",
-    adm4: "3302000007",
+    adm4: "33.02.19.2016",
   },
   {
-    name: "Sumbang",
+    name: "Sikapat",
     district: "Sumbang",
     regency: "Banyumas",
     province: "Jawa Tengah",
-    adm4: "3302000008",
+    adm4: "33.02.21.2015",
   },
 ];
 

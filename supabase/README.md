@@ -76,9 +76,12 @@ Copy-Item .env.example .env.local
 | Variabel | Sumber | Catatan |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Project URL | Boleh di browser |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon/public key | Boleh di browser; dilindungi RLS |
-| `SUPABASE_SERVICE_ROLE_KEY` | service_role key | **Server saja**; melewati RLS |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key | Boleh di browser; dilindungi RLS |
+| `SUPABASE_SECRET_KEY` | secret key | **Server saja**; elevated access |
 | `SESSION_SECRET` | dibuat sendiri | Tanda tangan cookie sesi; acak 32 byte |
+
+Kredensial proyek demo saat ini sudah disiapkan secara lokal di `.env`. Aplikasi
+belum memakai Supabase; integrasi database/Auth tetap menjadi pekerjaan lanjutan.
 
 Membuat `SESSION_SECRET`:
 

@@ -2,10 +2,14 @@
 
 import { useEffect, useState } from "react";
 import type { DemoMember, DemoRequest } from "@/lib/domain/requests";
+import type { DemoCycle, DemoSlotOffer } from "@/lib/domain/requests";
 import { normalizePhone } from "@/lib/auth/demo-users";
 import {
   loadMembers,
+  loadCycles,
   loadRequests,
+  loadSlotOffers,
+  expireDemoDeadlines,
   subscribeStore,
   type DemoMemberView,
 } from "@/lib/demo/store";
@@ -15,12 +19,40 @@ export function useDemoRequests(): DemoRequest[] | null {
   const [requests, setRequests] = useState<DemoRequest[] | null>(null);
 
   useEffect(() => {
-    const sync = () => setRequests(loadRequests());
+    const sync = () => {
+      expireDemoDeadlines();
+      setRequests(loadRequests());
+    };
     sync();
-    return subscribeStore(sync);
+    const unsubscribe = subscribeStore(sync);
+    const timer = window.setInterval(sync, 15_000);
+    return () => {
+      unsubscribe();
+      window.clearInterval(timer);
+    };
   }, []);
 
   return requests;
+}
+
+export function useDemoCycles(): DemoCycle[] | null {
+  const [cycles, setCycles] = useState<DemoCycle[] | null>(null);
+  useEffect(() => {
+    const sync = () => setCycles(loadCycles());
+    sync();
+    return subscribeStore(sync);
+  }, []);
+  return cycles;
+}
+
+export function useDemoSlotOffers(): DemoSlotOffer[] | null {
+  const [offers, setOffers] = useState<DemoSlotOffer[] | null>(null);
+  useEffect(() => {
+    const sync = () => setOffers(loadSlotOffers());
+    sync();
+    return subscribeStore(sync);
+  }, []);
+  return offers;
 }
 
 export function useDemoMembers(): DemoMemberView[] | null {

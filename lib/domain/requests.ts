@@ -34,15 +34,45 @@ export interface DemoRequest {
   isSmallFarmer: boolean;
   moisturePct?: number | null;
   actualWeightKg?: number | null;
+  finalWeightKg?: number | null;
+  finalCostIdr?: number | null;
   arrivedAt?: string | null;
+  harvestDoneAt?: string | null;
   cycleStartAt?: string | null;
   cycleEndAt?: string | null;
+  cycleId?: string | null;
+  machineId?: string | null;
+  confirmBy?: string | null;
+  offerId?: string | null;
+  scheduleReason?: string | null;
+  skippedReason?: string | null;
   risk?: Risk | null;
   riskReasons?: string[];
   finalMoisturePct?: number | null;
   createdAt: string;
   updatedAt: string;
   timeline: TimelineEvent[];
+}
+
+export interface DemoCycle {
+  id: string;
+  machineId: string;
+  machineName: string;
+  startAt: string;
+  endAt: string;
+  capacityKg: number;
+  requestIds: string[];
+  status: "terjadwal" | "ditawarkan" | "berjalan" | "selesai" | "kosong";
+  deviationReason?: string;
+}
+
+export interface DemoSlotOffer {
+  id: string;
+  cycleId: string;
+  requestId: string;
+  offeredAt: string;
+  deadlineAt: string;
+  outcome: "menunggu" | "diterima" | "ditolak" | "kedaluwarsa";
 }
 
 export interface DemoVerification {

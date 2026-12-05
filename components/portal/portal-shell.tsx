@@ -4,10 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  CalendarDays,
   ClipboardList,
+  ClipboardCheck,
+  FileSpreadsheet,
   FilePlus2,
   Gauge,
   Home,
+  ListChecks,
   LogOut,
   ShieldCheck,
   SlidersHorizontal,
@@ -42,6 +46,10 @@ const NAV: Record<Role, NavItem[]> = {
   ],
   operator: [
     { href: "/operator", label: "Ikhtisar", icon: Gauge },
+    { href: "/operator/penerimaan", label: "Penerimaan", icon: ClipboardCheck },
+    { href: "/operator/jadwal", label: "Jadwal", icon: CalendarDays },
+    { href: "/operator/daftar-tunggu", label: "Daftar tunggu", shortLabel: "Tunggu", icon: ListChecks },
+    { href: "/operator/cadangan", label: "Cadangan", icon: FileSpreadsheet },
     { href: "/dasbor", label: "Dasbor Publik", shortLabel: "Dasbor", icon: BarChart3 },
   ],
   admin: [

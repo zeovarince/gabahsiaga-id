@@ -76,12 +76,12 @@ Dokumen ini sengaja **tidak** memuat NIM atau nomor kontak anggota tim dari esai
 | Setup | ✅ Selesai | Next.js, TypeScript strict, Tailwind, token desain, Vitest |
 | 1 — Mesin Penjadwalan | ✅ Selesai | `lib/scheduling` murni + 56 test (Tabel 1, T1–T8) |
 | 2 — Situs Publik | ✅ Selesai | Beranda, Cara Kerja, Prioritas, Kalkulator, Solusi, Tentang, FAQ, Referensi, Dasbor |
-| 3 — Petani & Gapoktan | ✅ Demo | Login OTP demo, wizard 4 langkah, status, lacak, verifikasi Gapoktan |
-| 4 — Cuaca & Operator | ⏳ | BMKG, penerimaan, risiko |
-| 5 — Penjadwalan & Slot | ⏳ | Papan siklus, daftar tunggu |
-| 6 — Admin & Evaluasi | ⏳ | Konfigurasi, M1–M11, dasbor publik |
+| 3 — Petani & Gapoktan | ✅ Demo | Login OTP demo, wizard 4 langkah, status, lacak, verifikasi Gapoktan; kode desa demo memakai ADM4 |
+| 4 — Cuaca & Operator | ✅ Demo | BMKG, penerimaan, pengukuran, risiko, proyeksi |
+| 5 — Penjadwalan & Slot | ✅ Demo | Papan siklus, konfirmasi, pengeringan, daftar tunggu, tawaran ulang |
+| 6 — Admin & Evaluasi | ✅ Demo | Pengaturan versi, evaluasi M1–M11, CSV, survei, riwayat |
 
-> **Mode saat ini: demo.** Tahap 3 berjalan tanpa Supabase: sesi ditandatangani
+> **Mode saat ini: demo.** Tahap 3–6 berjalan tanpa Supabase: sesi ditandatangani
 > di cookie httpOnly, data permohonan/verifikasi disimpan di `localStorage`
 > browser. Skema Supabase (migrasi + seed + RLS + RPC) sudah disiapkan di
 > [`supabase/`](supabase/README.md) dan menunggu kredensial proyek.
@@ -102,10 +102,10 @@ Nomor yang tidak dikenal akan masuk sebagai petani demo. Data petani/Gapoktan
 dan halaman `/lacak` hanya terbaca pada browser yang sama karena masih memakai
 `localStorage`.
 
-## Supabase (persiapan)
+## Supabase (kredensial siap, integrasi belum aktif)
 
-Kredensial belum tersedia, jadi aplikasi belum terhubung ke database. Yang sudah
-ada:
+Kredensial lokal disimpan di `.env` (diabaikan Git), tetapi alur aplikasi tetap
+berjalan dalam mode demo `localStorage`. Yang sudah ada:
 
 - `supabase/migrations/20261205000000_init.sql` — enum, tabel master,
   permohonan, penerimaan, risiko, siklus, cuaca, audit log append-only, RLS,
@@ -116,10 +116,8 @@ ada:
 - `supabase/README.md` — langkah `supabase link`/`db push`/`db reset`, pengaturan
   OTP SMS, verifikasi RLS, dan pemetaan data demo → tabel.
 
-Setelah kredensial masuk: salin `.env.example` menjadi `.env.local`, isi
-`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY` (server saja), dan `SESSION_SECRET` acak. Jangan
-commit `.env.local`.
+Untuk menyiapkan perangkat lain, salin `.env.example` menjadi `.env.local` dan
+isi variabelnya. Jangan commit file `.env*`.
 
 ## Menjalankan
 
@@ -149,8 +147,8 @@ app/                  # App Router: halaman dan layout
   (auth)/             # Masuk, verifikasi OTP
   petani/             # Portal Petani (dashboard, ajukan, permohonan)
   gapoktan/           # Portal Gapoktan (anggota, ajukan, verifikasi, permohonan)
-  operator/           # Placeholder portal Operator (Tahap 4–5)
-  admin/              # Placeholder portal Admin (Tahap 6)
+  operator/           # Ikhtisar, penerimaan, jadwal, daftar tunggu, cadangan
+  admin/              # Pengaturan, evaluasi, CSV, survei, riwayat demo
 components/           # UI publik, form, dan portal
 lib/scheduling/       # Fungsi murni (tanpa DB/jaringan) — sumber kebenaran logika
   types.ts            # Risk, Lot, Config, Machine, Cycle
