@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/*
+ * Token desain GABAHSIAGA-ID (DESIGN.md §2).
+ * Semua warna dan tipografi dipetakan ke utility Tailwind agar konsisten
+ * antara situs publik, portal petani, dan dasbor operator.
+ */
+@theme {
+  --color-green-900: #123d2b;
+  --color-green-700: #1f5a40;
+  --color-green-500: #3e8e63;
+  --color-green-100: #ddebdd;
+  --color-green-50: #f1f7f1;
+  --color-paper: #fbfcfa;
+  --color-ink-900: #1b2420;
+  --color-ink-600: #4b5a52;
+  --color-line: #d9e2db;
+  --color-rice-300: #e8c66a;
+
+  --color-risk-high-bg: #fbe3e3;
+  --color-risk-high: #9b1c1c;
+  --color-risk-med-bg: #fcefd2;
+  --color-risk-med: #8a5300;
+  --color-risk-low-bg: #ddf0e2;
+  --color-risk-low: #1e6b3c;
+  --color-small-farmer-bg: #e6e8fa;
+  --color-small-farmer: #3b3f8c;
+  --color-scheduled-bg: #ddebf7;
+  --color-scheduled: #1b4f7a;
+  --color-waiting-bg: #eef0ee;
+  --color-waiting: #4b5a52;
+  --color-success-bg: #e4f2e8;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, georgia, serif;
+
+  --radius-card: 14px;
+  --radius-button: 12px;
+  --shadow-soft: 0 1px 2px rgba(18, 61, 43, 0.08);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-green-50);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-green-700);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-green-100);
+    color: var(--color-green-900);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
