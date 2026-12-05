@@ -123,10 +123,11 @@ export function PortalShell({
             <form action={logoutAction}>
               <button
                 type="submit"
-                className="inline-grid size-11 place-items-center rounded-button border border-line text-ink-600 hover:bg-green-50 hover:text-green-900"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-button border border-line px-3 text-sm font-semibold text-ink-700 hover:bg-green-50 hover:text-green-900"
                 aria-label="Keluar dari akun"
               >
-                <LogOut className="size-5" aria-hidden="true" />
+                <LogOut className="size-4" aria-hidden="true" />
+                <span>Keluar</span>
               </button>
             </form>
           </div>

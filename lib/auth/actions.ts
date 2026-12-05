@@ -77,5 +77,6 @@ export async function cancelLogin(): Promise<void> {
 
 export async function logoutAction(): Promise<void> {
   await clearSession();
+  await clearPendingLogin();
   redirect("/");
 }

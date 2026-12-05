@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { DemoMember, DemoRequest } from "@/lib/domain/requests";
 import type { DemoCycle, DemoSlotOffer } from "@/lib/domain/requests";
 import { normalizePhone } from "@/lib/auth/demo-users";
+import { DEFAULT_ADMIN_SETTINGS, loadAdminSettings, subscribeAdminSettings, type DemoAdminSettings } from "@/lib/demo/admin";
 import {
   loadMembers,
   loadCycles,
@@ -65,6 +66,18 @@ export function useDemoMembers(): DemoMemberView[] | null {
   }, []);
 
   return members;
+}
+
+export function useDemoAdminSettings(): DemoAdminSettings {
+  const [settings, setSettings] = useState(DEFAULT_ADMIN_SETTINGS);
+
+  useEffect(() => {
+    const sync = () => setSettings(loadAdminSettings());
+    sync();
+    return subscribeAdminSettings(sync);
+  }, []);
+
+  return settings;
 }
 
 /**

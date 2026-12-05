@@ -29,7 +29,7 @@ export interface DemoSurvey {
   assisted: boolean;
 }
 
-const DEFAULT_SETTINGS: DemoAdminSettings = {
+export const DEFAULT_ADMIN_SETTINGS: DemoAdminSettings = {
   version: 1,
   updatedAt: new Date(0).toISOString(),
   updatedBy: "Seed demo",
@@ -59,12 +59,23 @@ function canUseStorage(): boolean {
 }
 
 export function loadAdminSettings(): DemoAdminSettings {
-  if (!canUseStorage()) return DEFAULT_SETTINGS;
+  if (!canUseStorage()) return DEFAULT_ADMIN_SETTINGS;
   try {
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? "{}") } as DemoAdminSettings;
+    return { ...DEFAULT_ADMIN_SETTINGS, ...JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? "{}") } as DemoAdminSettings;
   } catch {
-    return DEFAULT_SETTINGS;
+    return DEFAULT_ADMIN_SETTINGS;
   }
+}
+
+export function subscribeAdminSettings(listener: () => void): () => void {
+  if (!canUseStorage()) return () => undefined;
+  const handleChange = () => listener();
+  window.addEventListener(CHANGE_EVENT, handleChange);
+  window.addEventListener("storage", handleChange);
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, handleChange);
+    window.removeEventListener("storage", handleChange);
+  };
 }
 
 export function loadAdminSettingHistory(): DemoAdminSettings[] {

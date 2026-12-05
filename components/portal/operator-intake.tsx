@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CheckCircle2, QrCode, Scale } from "lucide-react";
-import { useDemoRequests } from "@/components/portal/demo-hooks";
+import { useDemoAdminSettings, useDemoRequests } from "@/components/portal/demo-hooks";
 import { RiskChip, SmallFarmerBadge } from "@/components/ui/risk-chip";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useSessionUser } from "@/components/portal/session-context";
@@ -15,7 +15,6 @@ import {
   receiveAndAssessRequest,
   setDemoFacilityFull,
 } from "@/lib/demo/store";
-import { loadAdminSettings } from "@/lib/demo/admin";
 
 function localDateTimeInput(value: string): string {
   const date = new Date(value);
@@ -25,6 +24,7 @@ function localDateTimeInput(value: string): string {
 
 export function OperatorIntake() {
   const requests = useDemoRequests();
+  const adminSettings = useDemoAdminSettings();
   const operator = useSessionUser();
   const [code, setCode] = useState("");
   const [weight, setWeight] = useState("");
@@ -38,7 +38,6 @@ export function OperatorIntake() {
   const toReceive = requests?.filter((request) => ACTIVE_STATUSES.includes(request.status) && ["diajukan", "menunggu_penerimaan"].includes(request.status)) ?? [];
   const activeKg = requests?.filter((request) => ["diterima", "dinilai", "terjadwal", "terkonfirmasi", "berjalan"].includes(request.status))
     .reduce((sum, request) => sum + (request.actualWeightKg ?? 0), 0) ?? 0;
-  const adminSettings = loadAdminSettings();
   const facilityCapacity = adminSettings.machineCount * adminSettings.machineCapacityKg;
   const intakeBlocked = facilityFull || activeKg >= facilityCapacity;
 

@@ -21,7 +21,7 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
-import { useDemoMembers } from "@/components/portal/demo-hooks";
+import { useDemoAdminSettings, useDemoMembers } from "@/components/portal/demo-hooks";
 import { SimBadge } from "@/components/ui/risk-chip";
 import { isValidPhone, normalizePhone } from "@/lib/auth/demo-users";
 import {
@@ -35,7 +35,7 @@ import {
   savePending,
   type CreateRequestInput,
 } from "@/lib/demo/store";
-import { DEMO_GAPOKTAN, DEMO_TARIFF } from "@/lib/demo/seed";
+import { DEMO_GAPOKTAN } from "@/lib/demo/seed";
 import {
   findVillageByName,
   VILLAGES,
@@ -152,6 +152,7 @@ export function RequestWizard({
   basePath: "/petani" | "/gapoktan";
 }) {
   const members = useDemoMembers();
+  const adminSettings = useDemoAdminSettings();
   const [form, setForm] = useState<FormState>(() =>
     emptyForm(actorName, actorPhone, mode),
   );
@@ -177,8 +178,8 @@ export function RequestWizard({
   const estimate = useMemo(() => {
     const weight = parseKg(form.weight);
     if (!Number.isFinite(weight) || weight <= 0) return null;
-    return Math.round(weight * DEMO_TARIFF.perKgIdr);
-  }, [form.weight]);
+    return Math.round(weight * adminSettings.tariffPerKg);
+  }, [form.weight, adminSettings.tariffPerKg]);
 
   const submitNow = useCallback(
     (payload: CreateRequestInput) => {
@@ -523,7 +524,7 @@ export function RequestWizard({
         ) : null}
 
         {step === 2 ? (
-          <StepHarvest form={form} estimate={estimate} onChange={update} />
+          <StepHarvest form={form} estimate={estimate} tariffPerKg={adminSettings.tariffPerKg} onChange={update} />
         ) : null}
 
         {step === 3 ? (
@@ -531,6 +532,7 @@ export function RequestWizard({
             form={form}
             village={village}
             estimate={estimate}
+            tariffPerKg={adminSettings.tariffPerKg}
             onChange={update}
           />
         ) : null}
@@ -780,10 +782,12 @@ function StepVillage({
 function StepHarvest({
   form,
   estimate,
+  tariffPerKg,
   onChange,
 }: {
   form: FormState;
   estimate: number | null;
+  tariffPerKg: number;
   onChange: <K extends keyof FormState>(key: K, value: FormState[K]) => void;
 }) {
   function setSacks(value: string) {
@@ -904,7 +908,7 @@ function StepHarvest({
           <p className="mt-1 text-lg font-bold text-green-900">
             {formatRupiah(estimate)}{" "}
             <span className="text-sm font-normal text-ink-600">
-              (tarif simulasi {formatRupiah(DEMO_TARIFF.perKgIdr)}/kg)
+              (tarif simulasi {formatRupiah(tariffPerKg)}/kg)
             </span>
           </p>
         ) : (
@@ -924,11 +928,13 @@ function StepReview({
   form,
   village,
   estimate,
+  tariffPerKg,
   onChange,
 }: {
   form: FormState;
   village: Village | undefined;
   estimate: number | null;
+  tariffPerKg: number;
   onChange: <K extends keyof FormState>(key: K, value: FormState[K]) => void;
 }) {
   return (
@@ -968,7 +974,7 @@ function StepReview({
           {estimate ? formatRupiah(estimate) : "-"}
         </p>
         <p className="mt-1 text-xs text-ink-600">
-          Perkiraan, bukan tagihan final. Tarif simulasi {formatRupiah(DEMO_TARIFF.perKgIdr)}/kg.
+          Perkiraan, bukan tagihan final. Tarif simulasi {formatRupiah(tariffPerKg)}/kg.
         </p>
       </div>
 

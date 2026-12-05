@@ -15,7 +15,7 @@ import {
 } from "@/lib/weather/browser-cache";
 import type { WeatherSnapshot } from "@/lib/weather/types";
 import { formatDateTime, formatKg } from "@/lib/domain/requests";
-import { loadAdminSettings } from "@/lib/demo/admin";
+import { useDemoAdminSettings } from "@/components/portal/demo-hooks";
 
 const SIX_HOURS = 6 * 60 * 60_000;
 
@@ -61,6 +61,7 @@ function weatherAlerts(requests: DemoRequest[], snapshots: Map<string, WeatherSn
 }
 
 export function OperatorWeather({ requests }: { requests: DemoRequest[] }) {
+  const adminSettings = useDemoAdminSettings();
   const adm4s = useMemo(
     () => [...new Set([DEMO_FACILITY.adm4, ...requests.map(adm4For)])],
     [requests],
@@ -117,7 +118,6 @@ export function OperatorWeather({ requests }: { requests: DemoRequest[] }) {
   }
 
   const alerts = weatherAlerts(requests, snapshots);
-  const adminSettings = loadAdminSettings();
   const dailyCapacityKg = (adminSettings.machineCount * adminSettings.machineCapacityKg * 24) / adminSettings.cycleHours;
   const openAlerts = alerts.filter((alert) => !reviewed.includes(alert.id));
   const activeRequests = requests.filter((request) => ACTIVE_STATUSES.includes(request.status));

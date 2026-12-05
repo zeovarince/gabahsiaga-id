@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { LoginForm } from "@/components/auth/login-form";
 import { getSession, safeNextPath } from "@/lib/auth/session";
-import { roleHome } from "@/lib/auth/demo-users";
+import { ROLE_LABEL, roleHome, type Role } from "@/lib/auth/demo-users";
 
 export const instant = false;
 
@@ -21,8 +21,18 @@ export default async function MasukPage({
   const params = await searchParams;
   const nextPath = safeNextPath(params.next) ?? "";
   const session = await getSession();
+  const requestedRole: Role | null = nextPath.startsWith("/petani")
+    ? "petani"
+    : nextPath.startsWith("/gapoktan")
+      ? "gapoktan"
+      : nextPath.startsWith("/operator")
+        ? "operator"
+        : nextPath.startsWith("/admin")
+          ? "admin"
+          : null;
+  const mustSwitchRole = Boolean(session && (!requestedRole || session.role !== requestedRole));
 
-  if (session) {
+  if (session && !mustSwitchRole) {
     redirect(nextPath || roleHome(session.role));
   }
 
@@ -37,6 +47,13 @@ export default async function MasukPage({
         Masukkan nomor HP. Kami akan mengirim kode verifikasi. Satu akun dapat
         membuka portal sesuai peran yang terdaftar.
       </p>
+
+      {mustSwitchRole && session ? (
+        <p role="status" className="mt-4 rounded-xl border border-line bg-green-50 p-3 text-sm text-ink-800">
+          Saat ini Anda masuk sebagai <strong>{ROLE_LABEL[session.role]}</strong>.
+          Pilih akun demo {requestedRole ? ROLE_LABEL[requestedRole] : "yang ingin digunakan"} di bawah untuk melanjutkan.
+        </p>
+      ) : null}
 
       <div className="mt-6">
         <LoginForm nextPath={nextPath} error={params.error} />

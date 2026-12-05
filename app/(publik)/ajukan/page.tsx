@@ -24,5 +24,5 @@ export default async function AjukanRedirectPage() {
     redirect("/gapoktan/ajukan");
   }
 
-  redirect(session.role === "operator" ? "/operator" : session.role === "admin" ? "/admin" : "/dasbor");
+  redirect("/masuk?next=%2Fpetani%2Fajukan");
 }

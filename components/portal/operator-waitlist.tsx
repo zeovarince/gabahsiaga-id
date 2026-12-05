@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Clock3, MessageCircle, RefreshCw } from "lucide-react";
-import { useDemoCycles, useDemoRequests, useDemoSlotOffers } from "@/components/portal/demo-hooks";
+import { useDemoAdminSettings, useDemoCycles, useDemoRequests, useDemoSlotOffers } from "@/components/portal/demo-hooks";
 import { RiskChip, SmallFarmerBadge } from "@/components/ui/risk-chip";
 import { formatDateTime, formatKg } from "@/lib/domain/requests";
 import { assessLots, rankLots } from "@/lib/scheduling";
 import type { Lot } from "@/lib/scheduling";
 import { offerCycleToWaitlist } from "@/lib/demo/store";
-import { loadAdminSettings } from "@/lib/demo/admin";
 
 function whatsappPhone(phone: string): string {
   const digits = phone.replace(/\D/g, "");
@@ -20,6 +19,7 @@ export function OperatorWaitlist() {
   const requests = useDemoRequests();
   const cycles = useDemoCycles();
   const offers = useDemoSlotOffers();
+  const config = useDemoAdminSettings();
   const [now, setNow] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
   useEffect(() => {
@@ -46,7 +46,6 @@ export function OperatorWaitlist() {
         traceable: true,
       }];
     });
-    const config = loadAdminSettings();
     return rankLots(assessLots(lots, {
       version: config.version,
       moistHighPct: config.risk.moistHighPct,
@@ -54,7 +53,7 @@ export function OperatorWaitlist() {
       hoursHigh: config.risk.hoursHigh,
       hoursMed: config.risk.hoursMed,
     }, new Date(now)).assessed);
-  }, [requests, now]);
+  }, [requests, now, config]);
 
   if (!requests || !cycles || !offers) return <div className="h-96 animate-pulse rounded-card border border-line bg-paper" aria-hidden="true" />;
   const waitingRequests = requests.filter((request) => request.status === "daftar_tunggu");
@@ -64,12 +63,12 @@ export function OperatorWaitlist() {
 
   function createOffer(cycleId: string) {
     const offer = offerCycleToWaitlist(cycleId);
-    setFeedback(offer ? `Slot ditawarkan kepada ${idToRequest.get(offer.requestId)?.code}. Batas jawab 30 menit.` : "Belum ada kandidat yang terverifikasi, siap kirim, dan cocok dengan kapasitas slot.");
+    setFeedback(offer ? `Slot ditawarkan kepada ${idToRequest.get(offer.requestId)?.code}. Batas jawab ${config.offerMinutes} menit.` : "Belum ada kandidat yang terverifikasi, siap kirim, dan cocok dengan kapasitas slot.");
   }
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm font-semibold uppercase tracking-wide text-green-700">Operator · daftar tunggu</p><h1 className="mt-1 text-2xl text-green-900 sm:text-3xl">Slot kosong dan tawaran</h1><p className="mt-1 max-w-2xl text-sm text-ink-600">Slot yang dibatalkan atau tidak dikonfirmasi diteruskan sesuai urutan risiko, status verifikasi, kesiapan kirim, dan kapasitas.</p></div><span className="rounded-full bg-green-100 px-3 py-1.5 text-xs font-semibold text-green-900">Batas jawab {loadAdminSettings().offerMinutes} menit</span></header>
+      <header className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm font-semibold uppercase tracking-wide text-green-700">Operator · daftar tunggu</p><h1 className="mt-1 text-2xl text-green-900 sm:text-3xl">Slot kosong dan tawaran</h1><p className="mt-1 max-w-2xl text-sm text-ink-600">Slot yang dibatalkan atau tidak dikonfirmasi diteruskan sesuai urutan risiko, status verifikasi, kesiapan kirim, dan kapasitas.</p></div><span className="rounded-full bg-green-100 px-3 py-1.5 text-xs font-semibold text-green-900">Batas jawab {config.offerMinutes} menit</span></header>
       {feedback ? <p role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-900">{feedback}</p> : null}
 
       <section className="rounded-card border border-line bg-paper p-5">

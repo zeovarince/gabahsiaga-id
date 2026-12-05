@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogIn, Menu, Plus, X } from "lucide-react";
+import { LogIn, LogOut, Menu, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { Brand } from "@/components/brand";
+import { logoutAction } from "@/lib/auth/actions";
+import { ROLE_LABEL, type DemoUser } from "@/lib/auth/demo-users";
 
 const NAV_ITEMS = [
   { href: "/", label: "Beranda" },
@@ -20,7 +22,7 @@ function isActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-export function SiteHeader() {
+export function SiteHeader({ user }: { user: DemoUser | null }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -47,13 +49,27 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <Link
-            href="/masuk"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-button border border-line px-4 py-2 text-sm font-semibold text-green-900 hover:bg-green-50"
-          >
-            <LogIn className="size-4" aria-hidden="true" />
-            Masuk
-          </Link>
+          {user ? (
+            <>
+              <span className="max-w-44 truncate text-right text-xs text-ink-600">
+                {user.name} · {ROLE_LABEL[user.role]}
+              </span>
+              <form action={logoutAction}>
+                <button type="submit" className="inline-flex min-h-11 items-center gap-1.5 rounded-button border border-line px-4 py-2 text-sm font-semibold text-green-900 hover:bg-green-50">
+                  <LogOut className="size-4" aria-hidden="true" />
+                  Keluar
+                </button>
+              </form>
+            </>
+          ) : (
+            <Link
+              href="/masuk"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-button border border-line px-4 py-2 text-sm font-semibold text-green-900 hover:bg-green-50"
+            >
+              <LogIn className="size-4" aria-hidden="true" />
+              Masuk
+            </Link>
+          )}
           <Link
             href="/ajukan"
             className="inline-flex min-h-11 items-center gap-1.5 rounded-button bg-green-900 px-4 py-2 text-sm font-semibold text-paper hover:bg-green-700"
@@ -94,14 +110,26 @@ export function SiteHeader() {
               </Link>
             ))}
             <div className="mt-2 grid gap-2 border-t border-line pt-4">
-              <Link
-                href="/masuk"
-                onClick={() => setOpen(false)}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button border border-line px-4 py-3 font-semibold text-green-900"
-              >
-                <LogIn className="size-4" aria-hidden="true" />
-                Masuk
-              </Link>
+              {user ? (
+                <>
+                  <p className="px-2 text-center text-sm text-ink-600">{user.name} · {ROLE_LABEL[user.role]}</p>
+                  <form action={logoutAction}>
+                    <button type="submit" onClick={() => setOpen(false)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-button border border-line px-4 py-3 font-semibold text-green-900">
+                      <LogOut className="size-4" aria-hidden="true" />
+                      Keluar
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <Link
+                  href="/masuk"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button border border-line px-4 py-3 font-semibold text-green-900"
+                >
+                  <LogIn className="size-4" aria-hidden="true" />
+                  Masuk
+                </Link>
+              )}
               <Link
                 href="/ajukan"
                 onClick={() => setOpen(false)}

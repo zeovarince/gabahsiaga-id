@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, GripVertical, Play, Save, Weight } from "lucide-react";
 import { RiskChip, SmallFarmerBadge } from "@/components/ui/risk-chip";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { useDemoCycles, useDemoRequests } from "@/components/portal/demo-hooks";
+import { useDemoAdminSettings, useDemoCycles, useDemoRequests } from "@/components/portal/demo-hooks";
 import { useSessionUser } from "@/components/portal/session-context";
 import { formatDateTime, formatKg } from "@/lib/domain/requests";
 import { ACTIVE_STATUSES } from "@/lib/domain/status";
@@ -16,7 +16,6 @@ import {
 } from "@/lib/scheduling";
 import type { Lot } from "@/lib/scheduling";
 import { DEMO_MACHINES } from "@/lib/demo/operations";
-import { loadAdminSettings } from "@/lib/demo/admin";
 import { finishDrying, markRequestSkipped, saveOperatorSchedule, startDrying } from "@/lib/demo/store";
 
 interface CycleDraft {
@@ -38,6 +37,7 @@ function whatsappPhone(phone: string): string {
 export function OperatorSchedule() {
   const requests = useDemoRequests();
   const cycles = useDemoCycles();
+  const settings = useDemoAdminSettings();
   const operator = useSessionUser();
   const [manualCycleByRequest, setManualCycleByRequest] = useState<Record<string, string>>({});
   const [deviationReason, setDeviationReason] = useState("");
@@ -49,7 +49,6 @@ export function OperatorSchedule() {
   const planner = useMemo(() => {
     if (!requests || !cycles) return null;
     const now = new Date();
-    const settings = loadAdminSettings();
     const machines = Array.from({ length: Math.max(1, settings.machineCount) }, (_, index) => ({
       ...DEMO_MACHINES[index % DEMO_MACHINES.length],
       id: `dryer-${index + 1}`,
@@ -113,7 +112,7 @@ export function OperatorSchedule() {
     const recommendationByRequest = new Map<string, string>();
     plan.cycles.forEach((cycle, index) => cycle.items.forEach((item) => recommendationByRequest.set(item.lot.id, drafts[index].id)));
     return { ranked, plan, drafts, recommendationByRequest, requestById: new Map(requests.map((request) => [request.id, request])) };
-  }, [requests, cycles]);
+  }, [requests, cycles, settings]);
 
   const readyPlanner = planner;
   if (!requests || !cycles || !readyPlanner) return <div className="h-96 animate-pulse rounded-card border border-line bg-paper" aria-hidden="true" />;

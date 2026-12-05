@@ -1,8 +1,13 @@
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getSession } from "@/lib/auth/session";
 
-export default function PublicLayout({ children }: { children: ReactNode }) {
+export const instant = false;
+
+export default async function PublicLayout({ children }: { children: ReactNode }) {
+  const session = await getSession();
+
   return (
     <>
       <a
@@ -11,7 +16,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       >
         Lewati ke konten
       </a>
-      <SiteHeader />
+      <SiteHeader user={session} />
       <main id="konten">{children}</main>
       <SiteFooter />
     </>

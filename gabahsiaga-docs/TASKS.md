@@ -140,3 +140,8 @@ Rujukan: `METRICS.md`; `PRD.md` §6.6
 - Validasi hasil M1–M11 dengan data contoh yang disepakati dan hitungan manual. Angka FIFO pada UI adalah ilustrasi, bukan baseline uji lapangan.
 - Tambahkan input quality samples, harga lokal dan biaya jalur GKP/GKG, serta total peringatan cuaca untuk menutup M8, M9, dan M11.
 - Hubungkan pengelolaan akun ke Supabase Auth/RBAC; toggle akun peran saat ini hanya simulasi presentasi.
+
+### Penyempurnaan demo (5 Desember 2026)
+
+- Setelan admin demo kini disiarkan ke layar petani dan operator yang sedang terbuka; perubahan tarif langsung memengaruhi estimasi biaya, dan parameter kapasitas, risiko, serta tenggat mengikuti sumber setelan yang sama.
+- Penyimpanan tetap lokal per perangkat untuk presentasi. Sinkronisasi lintas perangkat, autentikasi/RBAC produksi, dan pengiriman notifikasi tetap menjadi pekerjaan sebelum uji lapangan.
