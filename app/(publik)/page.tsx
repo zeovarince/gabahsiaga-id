@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Container, SectionHeading } from "@/components/ui/section";
 import { PriorityPreview } from "@/components/priority-preview";
+import { HomeGsapIntro } from "@/components/pwa/home-gsap-intro";
 import { RiskChip, SimBadge, SmallFarmerBadge } from "@/components/ui/risk-chip";
 import {
   assessLots,
@@ -107,6 +108,7 @@ const PENTAHELIX = [
 export default function HomePage() {
   return (
     <>
+      <HomeGsapIntro>
       <section className="relative overflow-hidden border-b border-line bg-gradient-to-br from-paper via-green-50 to-green-100">
         <div
           aria-hidden="true"
@@ -114,14 +116,14 @@ export default function HomePage() {
         />
         <Container className="relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-green-500/25 bg-paper px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-green-700">
+            <p data-gsap-intro className="inline-flex items-center gap-2 rounded-full border border-green-500/25 bg-paper px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-green-700">
               <Wheat className="size-3.5" aria-hidden="true" />
               Platform Koordinasi Pascapanen Gabah
             </p>
-            <h1 className="mt-5 text-4xl leading-[1.08] text-green-900 sm:text-5xl lg:text-[3.4rem]">
+            <h1 data-gsap-intro className="mt-5 text-4xl leading-[1.08] text-green-900 sm:text-5xl lg:text-[3.4rem]">
               Jaga Mutu Gabah, Atur Giliran Pengeringan Lebih Terukur.
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-600 sm:text-lg">
+            <p data-gsap-intro className="mt-5 max-w-2xl text-base leading-relaxed text-ink-600 sm:text-lg">
               GABAHSIAGA-ID membantu mengoordinasikan penjadwalan pengeringan
               gabah melalui informasi rencana panen, prakiraan cuaca, kondisi
               aktual gabah, dan ketersediaan kapasitas mesin. Dengan prioritas
@@ -129,7 +131,7 @@ export default function HomePage() {
               diperhatikan.
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <div data-gsap-intro className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/ajukan"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button bg-green-900 px-6 py-3 text-base font-semibold text-paper hover:bg-green-700"
@@ -145,7 +147,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <ul className="mt-8 grid gap-2 text-sm text-ink-600 sm:grid-cols-3">
+            <ul data-gsap-intro className="mt-8 grid gap-2 text-sm text-ink-600 sm:grid-cols-3">
               {[
                 "Integrasi prakiraan cuaca BMKG",
                 "Risiko dari kadar air terukur",
@@ -162,7 +164,7 @@ export default function HomePage() {
             </ul>
           </div>
 
-          <div className="relative">
+          <div data-gsap-intro className="relative">
             <div className="rounded-card border border-line bg-paper p-5 shadow-soft sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -220,6 +222,7 @@ export default function HomePage() {
           </div>
         </Container>
       </section>
+      </HomeGsapIntro>
 
       <section className="border-b border-line bg-green-100">
         <Container className="py-10 sm:py-12">

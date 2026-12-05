@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { LogIn, LogOut, Menu, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { Brand } from "@/components/brand";
+import { InstallAppButton } from "@/components/pwa/install-app-button";
 import { logoutAction } from "@/lib/auth/actions";
 import { ROLE_LABEL, type DemoUser } from "@/lib/auth/demo-users";
 
@@ -49,6 +50,7 @@ export function SiteHeader({ user }: { user: DemoUser | null }) {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <InstallAppButton className="inline-flex min-h-11 items-center gap-1.5 rounded-button border border-line px-3 py-2 text-sm font-semibold text-green-900 hover:bg-green-50" />
           {user ? (
             <>
               <span className="max-w-44 truncate text-right text-xs text-ink-600">
@@ -110,6 +112,7 @@ export function SiteHeader({ user }: { user: DemoUser | null }) {
               </Link>
             ))}
             <div className="mt-2 grid gap-2 border-t border-line pt-4">
+              <InstallAppButton className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button border border-line px-4 py-3 font-semibold text-green-900" />
               {user ? (
                 <>
                   <p className="px-2 text-center text-sm text-ink-600">{user.name} · {ROLE_LABEL[user.role]}</p>

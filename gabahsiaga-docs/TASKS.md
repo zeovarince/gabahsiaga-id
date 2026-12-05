@@ -145,3 +145,5 @@ Rujukan: `METRICS.md`; `PRD.md` §6.6
 
 - Setelan admin demo kini disiarkan ke layar petani dan operator yang sedang terbuka; perubahan tarif langsung memengaruhi estimasi biaya, dan parameter kapasitas, risiko, serta tenggat mengikuti sumber setelan yang sama.
 - Penyimpanan tetap lokal per perangkat untuk presentasi. Sinkronisasi lintas perangkat, autentikasi/RBAC produksi, dan pengiriman notifikasi tetap menjadi pekerjaan sebelum uji lapangan.
+- PWA demo: manifest, ikon install, shortcut pemasangan, registrasi service worker, dan fallback offline; halaman portal serta API tidak dimasukkan cache.
+- Animasi GSAP ringan diterapkan pada hero beranda dan otomatis dilewati saat preferensi reduced-motion aktif.
